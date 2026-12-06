@@ -431,7 +431,7 @@
     z <- (state$eta[state$good] - offset[state$good]) + (y[state$good] - state$mu[state$good]) / state$mu.eta.val[state$good]
     z.star <- c(z, priors$mean)
     w <- sqrt((weights[state$good] * state$mu.eta.val[state$good]^2)/state$varmu[state$good])
-    w.star <- c(w, sqrt(state$dispersion)/priors$scale)
+    w.star <- c(w, sqrt(state$dispersion)/state$prior.sd)
     good.star <- c(state$good, rep(TRUE, nvars))
     fit <- lm.fit(x = as.matrix(x[good.star, ])*w.star, y = z.star*w.star)
     start <- state$Start
@@ -470,7 +470,7 @@
             centered.coefs[1] <- sum(fit$coefficients*colMeans.x)
             sampling.var[1] <- crossprod (crossprod(V.coefs, colMeans.x), colMeans.x)
         }
-        sd.tmp <- ((centered.coefs - priors$mean)^2 + sampling.var * state$dispersion + priors$df * state$prior.sd^2)/(1 + priors$df)
+        sd.tmp <- ((centered.coefs - priors$mean)^2 + sampling.var * state$dispersion + priors$df * priors$scale^2)/(1 + priors$df)
         sd.coef <- sqrt(sd.tmp)
         state$prior.sd[priors$df != Inf] <- sd.coef[priors$df != Inf]
     }

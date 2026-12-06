@@ -17,3 +17,14 @@ Transition to use `SingleCellExperiment` and manage log counts slot.
 
 - Fixed an issue in stat_ell
 - Warn rather than error out if `zlm` is called with bad dot args (https://github.com/satijalab/seurat/issues/6489)
+
+## 1.35.3 ##
+
+- Fixed #110: the `bayesglm` dropout fit did not update the t-prior working
+  weights across EM generations (the pseudo-observation weights used the fixed
+  `prior.scale`, while the EM update recursively chained the previous
+  iteration's `prior.sd`). Both lines now match `arm::bayesglm.fit` v1.10-1,
+  the version this code was vendored from. Reproducibility note: fits with
+  finite `prior.df` (the default 1) change slightly; estimates move toward
+  their unpenalized MLE. Fits with `prior.df = Inf` are unaffected. New
+  regression test in tests/testthat/test-bayesglm-working-weights.R.
